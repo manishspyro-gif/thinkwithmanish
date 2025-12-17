@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think With Manish | Digital Growth & AI Agency</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0a0a0a',
+                        light: '#f4f4f5',
+                        brand: '#3b82f6',
+                        'brand-dark': '#1d4ed8'
+                    },
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                        display: ['Syncopate', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "linear-gradient(to right, #202020 1px, transparent 1px), linear-gradient(to bottom, #202020 1px, transparent 1px)",
+                    },
+                    boxShadow: {
+                        'neon': '0 0 20px rgba(59, 130, 246, 0.5), 0 0 60px rgba(59, 130, 246, 0.3)',
+                        'neon-sm': '0 0 10px rgba(59, 130, 246, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- Core & Reset --- */
+        body {
+            background-color: #0a0a0a;
+            color: #f4f4f5;
+            cursor: none; /* Hide default cursor for custom one */
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+            mix-blend-mode: difference; /* Ensures visibility on white */
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: transparent;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Click Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(59, 130, 246, 0.8);
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+        }
+
+        /* --- Typography Utilities --- */
+        .stroke-text {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+            color: transparent;
+            transition: all 0.4s ease;
+        }
+
+        .stroke-text:hover {
+            color: white;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+            -webkit-text-stroke: 1px transparent;
+        }
+
+        .neon-hover-text {
+            transition: all 0.3s ease;
+        }
+        .neon-hover-text:hover {
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.8), 0 0 30px rgba(59, 130, 246, 0.4);
+            color: #fff !important;
+        }
+
+        /* Service Cards Neon Effect */
+        .service-card {
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px -10px rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        .line-wrapper {
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: top;
+        }
+        
+        .reveal-text {
+            transform: translateY(110%);
+            display: inline-block;
+        }
+
+        /* --- Smooth Scroll (Lenis) Config --- */
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+
+        /* --- Visual Effects --- */
+        .bg-grid {
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, transparent, 5%, black, 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, 5%, black, 90%, transparent);
+        }
+
+        /* --- Preloader --- */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .loader-bar {
+            width: 0%;
+            height: 2px;
+            background: #3b82f6;
+            box-shadow: 0 0 10px #3b82f6;
+            transition: width 0.5s ease;
+        }
+
+        /* --- Modal Styles --- */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .modal-backdrop.active .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .form-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            background: rgba(255,255,255,0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor Elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Preloader -->
+    <div id="preloader" class="flex flex-col gap-4 items-center">
+        <div class="font-display text-3xl md:text-4xl font-bold tracking-widest text-white neon-hover-text">TWM</div>
+        <div class="w-48 md:w-64 h-[1px] bg-gray-800 rounded-full overflow-hidden">
+            <div class="loader-bar h-full"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full px-6 py-6 md:px-12 z-50 flex justify-between items-center mix-blend-difference text-white">
+        <a href="#" class="font-display font-bold text-lg tracking-wider hover-target neon-hover-text">TWM©</a>
+        
+        <div class="hidden md:flex gap-8 text-sm font-medium tracking-wide uppercase">
+            <a href="#services" class="hover-target hover:text-brand transition-colors neon-hover-text">Expertise</a>
+            <a href="#about" class="hover-target hover:text-brand transition-colors neon-hover-text">Agency</a>
+            <a href="#contact" class="hover-target hover:text-brand transition-colors neon-hover-text">Contact</a>
+        </div>
+
+        <button class="md:hidden hover-target text-2xl neon-hover-text">
+            <i class="ph ph-list"></i>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full">
+        
+        <!-- Hero Section -->
+        <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+            <!-- Animated Grid Background -->
+            <div class="absolute inset-0 bg-grid-pattern opacity-[0.07] bg-grid pointer-events-none"></div>
+            
+            <div class="container mx-auto px-6 md:px-12 relative z-10 pt-20">
+                <div class="flex flex-col items-center md:items-start">
+                    <!-- Main Title with Split Reveal & Neon Hover -->
+                    <h1 class="font-display text-5xl md:text-8xl lg:text-9xl font-bold uppercase leading-[0.9] text-center md:text-left tracking-tighter mix-blend-difference cursor-default">
+                        <div class="block">
+                            <span class="line-wrapper"><span class="reveal-text hover-target neon-hover-text">Think</span></span>
+                        </div>
+                        <div class="block">
+                            <span class="line-wrapper"><span class="reveal-text text-gray-500 hover-target neon-hover-text">With</span></span>
+                        </div>
+                        <div class="block">
+                            <span class="line-wrapper"><span class="reveal-text hover-target neon-hover-text">Manish</span></span>
+                        </div>
+                    </h1>
+                    
+                    <div class="mt-12 flex flex-col md:flex-row justify-between items-start md:items-end w-full border-t border-white/20 pt-8 opacity-0 hero-fade-in transform translate-y-10">
+                        <p class="max-w-md text-sm md:text-base text-gray-400 font-light leading-relaxed">
+                            We architect digital realities. A synergy of Growth Marketing, Creative Strategy, and Artificial Intelligence.
+                        </p>
+                        <div class="mt-8 md:mt-0 flex items-center gap-4">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse shadow-[0_0_15px_rgba(59,130,246,1)]"></span>
+                            <span class="text-xs uppercase tracking-widest text-gray-500">Accepting New Projects</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Gradient Orb (Interactive) -->
+            <div class="hero-orb absolute right-[-10%] bottom-[-10%] w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-blue-700 to-purple-900 blur-[120px] opacity-30 pointer-events-none mix-blend-screen"></div>
+        </section>
+
+        <!-- Infinite Marquee Section -->
+        <div class="w-full py-16 border-y border-white/5 bg-dark overflow-hidden relative group">
+            <div class="marquee-track flex whitespace-nowrap gap-12 text-6xl md:text-8xl font-display font-bold select-none">
+                <span class="stroke-text hover-target">DIGITAL MARKETING</span>
+                <span class="text-brand text-4xl self-center animate-pulse">✦</span>
+                <span class="stroke-text hover-target">AI SOLUTIONS</span>
+                <span class="text-brand text-4xl self-center animate-pulse">✦</span>
+                <span class="stroke-text hover-target">GROWTH HACKING</span>
+                <span class="text-brand text-4xl self-center animate-pulse">✦</span>
+                <span class="stroke-text hover-target">STRATEGY</span>
+                <span class="text-brand text-4xl self-center animate-pulse">✦</span>
+            </div>
+        </div>
+
+        <!-- About / Statement Section -->
+        <section id="about" class="py-32 px-6 md:px-12 w-full relative">
+            <div class="container mx-auto">
+                <div class="flex flex-col md:flex-row gap-16">
+                    <div class="md:w-1/4">
+                        <span class="text-xs font-display tracking-widest text-gray-500 uppercase block mb-4 border-b border-gray-800 pb-2">The Philosophy</span>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h2 class="text-3xl md:text-5xl lg:text-6xl font-light leading-tight split-text-trigger opacity-0 translate-y-10">
+                            In a noise-filled digital landscape, <span class="text-white font-bold neon-hover-text hover-target">clarity is power.</span> We blend data-driven growth strategies with cutting-edge AI to future-proof your brand.
+                        </h2>
+                        <div class="mt-12 opacity-0 fade-up-trigger">
+                            <a href="#contact" class="hover-target inline-flex items-center gap-2 text-white border-b border-white pb-1 hover:text-brand hover:border-brand hover:shadow-neon-sm transition-all duration-300 uppercase text-sm tracking-widest group">
+                                Read our story <i class="ph ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-32 bg-white text-black rounded-t-[3rem] relative z-20">
+            <div class="container mx-auto px-6 md:px-12">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-20">
+                    <h2 class="font-display text-5xl md:text-7xl font-bold uppercase tracking-tighter mb-4 md:mb-0">Our<br>Expertise</h2>
+                    <p class="text-gray-500 max-w-xs text-left md:text-right text-sm">Comprehensive solutions tailored for scalable growth.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="service-card group border-t border-black/10 pt-8 rounded-lg p-4 cursor-pointer hover-target">
+                        <div class="flex justify-between items-start mb-12">
+                            <span class="font-display text-2xl font-bold text-gray-400 group-hover:text-brand transition-colors">01</span>
+                            <i class="ph ph-trend-up text-3xl group-hover:rotate-45 group-hover:text-brand transition-all duration-500"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-4 group-hover:translate-x-2 transition-transform duration-300">Growth Marketing</h3>
+                        <p class="text-gray-600 mb-8 text-sm leading-relaxed">
+                            Performance-driven campaigns, CRO, and funnel optimization to scale your revenue aggressively.
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-500 border-l-2 border-gray-200 pl-4 group-hover:border-brand transition-colors">
+                            <li>Performance Media Buying</li>
+                            <li>Conversion Optimization</li>
+                            <li>Retention Strategy</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="service-card group border-t border-black/10 pt-8 rounded-lg p-4 cursor-pointer hover-target">
+                        <div class="flex justify-between items-start mb-12">
+                            <span class="font-display text-2xl font-bold text-gray-400 group-hover:text-brand transition-colors">02</span>
+                            <i class="ph ph-robot text-3xl group-hover:rotate-45 group-hover:text-brand transition-all duration-500"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-4 group-hover:translate-x-2 transition-transform duration-300">AI Solutions</h3>
+                        <p class="text-gray-600 mb-8 text-sm leading-relaxed">
+                            Implementing automation and LLMs to streamline operations and create personalized user experiences.
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-500 border-l-2 border-gray-200 pl-4 group-hover:border-brand transition-colors">
+                            <li>Chatbot Integration</li>
+                            <li>Workflow Automation</li>
+                            <li>Predictive Analytics</li>
+                        </ul>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="service-card group border-t border-black/10 pt-8 rounded-lg p-4 cursor-pointer hover-target">
+                        <div class="flex justify-between items-start mb-12">
+                            <span class="font-display text-2xl font-bold text-gray-400 group-hover:text-brand transition-colors">03</span>
+                            <i class="ph ph-megaphone text-3xl group-hover:rotate-45 group-hover:text-brand transition-all duration-500"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-4 group-hover:translate-x-2 transition-transform duration-300">Digital Marketing</h3>
+                        <p class="text-gray-600 mb-8 text-sm leading-relaxed">
+                            Holistic brand management, content strategy, and SEO to build a lasting digital footprint.
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-500 border-l-2 border-gray-200 pl-4 group-hover:border-brand transition-colors">
+                            <li>SEO & Content Strategy</li>
+                            <li>Social Media Management</li>
+                            <li>Brand Identity</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA / Contact Section -->
+        <section id="contact" class="min-h-screen bg-dark relative flex items-center justify-center overflow-hidden py-24">
+            <!-- Background Text -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none select-none">
+                <span class="font-display text-[20vw] font-bold text-white whitespace-nowrap">CONTACT</span>
+            </div>
+
+            <div class="container mx-auto px-6 md:px-12 relative z-10 text-center">
+                <p class="text-gray-400 uppercase tracking-widest text-sm mb-8">Ready to Scale?</p>
+                <h2 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-12 leading-none">
+                    Let's Build<br>The <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-600 neon-hover-text">Future</span>
+                </h2>
+                
+                <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                    <!-- Updated Button: Opens Modal -->
+                    <button id="open-modal-btn" class="hover-target group relative px-10 py-5 bg-white text-black rounded-full overflow-hidden inline-flex items-center gap-2 hover:shadow-neon transition-shadow duration-300 cursor-none">
+                        <div class="absolute inset-0 bg-brand translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out"></div>
+                        <span class="relative z-10 font-bold group-hover:text-white transition-colors duration-300">Start a Project</span>
+                        <i class="ph ph-arrow-up-right relative z-10 group-hover:text-white transition-colors duration-300"></i>
+                    </button>
+                    <a href="#" class="hover-target px-8 py-4 text-white border border-white/20 rounded-full hover:bg-white/10 hover:border-brand hover:text-brand hover:shadow-neon-sm transition-all duration-300 font-medium">
+                        View Portfolio
+                    </a>
+                </div>
+
+                <div class="mt-32 grid grid-cols-1 md:grid-cols-3 border-t border-white/10 pt-12 text-left md:text-center text-gray-500 text-sm">
+                    <div>
+                        <h4 class="text-white mb-4 font-bold">Socials</h4>
+                        <div class="flex gap-6 md:justify-center">
+                            <a href="#" class="hover:text-brand transition-colors hover-target neon-hover-text">LinkedIn</a>
+                            <a href="#" class="hover:text-brand transition-colors hover-target neon-hover-text">Twitter/X</a>
+                            <a href="#" class="hover:text-brand transition-colors hover-target neon-hover-text">Instagram</a>
+                        </div>
+                    </div>
+                    <div class="my-8 md:my-0">
+                        <h4 class="text-white mb-4 font-bold">Location</h4>
+                        <p>New Delhi, India</p>
+                    </div>
+                    <div>
+                        <h4 class="text-white mb-4 font-bold">Email</h4>
+                        <a href="mailto:hello@thinkwithmanish.com" class="hover:text-brand transition-colors hover-target neon-hover-text">hello@thinkwithmanish.com</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="bg-dark py-8 text-center text-white/20 text-xs uppercase tracking-widest border-t border-white/5">
+            &copy; 2025 Think With Manish. All Rights Reserved.
+        </footer>
+
+        <!-- Lead Form Modal -->
+        <div id="lead-modal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="modal-content w-full max-w-lg bg-dark/90 border border-brand/30 rounded-2xl p-8 relative shadow-neon">
+                <button id="close-modal" class="hover-target absolute top-4 right-4 text-gray-500 hover:text-brand hover:scale-110 transition-all">
+                    <i class="ph ph-x text-2xl"></i>
+                </button>
+                
+                <h3 class="font-display text-2xl font-bold mb-2 text-white neon-hover-text">Let's Connect</h3>
+                <p class="text-gray-400 text-sm mb-6">Tell us about your project. We'll get back to you within 24 hours.</p>
+                
+                <form id="lead-form" class="space-y-4">
+                    <div>
+                        <input type="text" id="name" placeholder="Your Name" required 
+                            class="form-input w-full px-4 py-3 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <input type="email" id="email" placeholder="Business Email" required 
+                            class="form-input w-full px-4 py-3 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <select id="service" class="form-input w-full px-4 py-3 rounded-lg focus:outline-none text-gray-400">
+                            <option value="Growth Marketing">Growth Marketing</option>
+                            <option value="AI Solutions">AI Solutions</option>
+                            <option value="Digital Strategy">Digital Strategy</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <textarea id="message" rows="4" placeholder="Project Details..." required 
+                            class="form-input w-full px-4 py-3 rounded-lg focus:outline-none"></textarea>
+                    </div>
+                    <button type="submit" class="hover-target w-full py-4 bg-brand text-white font-bold rounded-lg shadow-neon-sm hover:shadow-neon hover:bg-brand-dark transition-all duration-300 uppercase tracking-widest text-sm">
+                        Submit Request
+                    </button>
+                </form>
+                <div id="success-message" class="hidden text-center py-10">
+                    <i class="ph ph-check-circle text-5xl text-brand mb-4"></i>
+                    <h4 class="text-2xl font-bold text-white mb-2">Received!</h4>
+                    <p class="text-gray-400">We'll be in touch shortly.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- GSAP ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Firebase
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let currentUser = null;
+
+        // Auth Logic
+        const initAuth = async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        };
+        initAuth();
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if(user) console.log("Auth initialized:", user.uid);
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('lead-modal');
+        const openBtn = document.getElementById('open-modal-btn');
+        const closeBtn = document.getElementById('close-modal');
+        const leadForm = document.getElementById('lead-form');
+        const successMsg = document.getElementById('success-message');
+
+        function openModal() {
+            modal.classList.add('active');
+            gsap.fromTo('.modal-content', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" });
+        }
+
+        function closeModal() {
+            gsap.to('.modal-content', { y: 20, opacity: 0, duration: 0.3, ease: "power2.in", onComplete: () => {
+                modal.classList.remove('active');
+                // Reset form state after closing
+                setTimeout(() => {
+                    leadForm.style.display = 'block';
+                    successMsg.classList.add('hidden');
+                    leadForm.reset();
+                }, 300);
+            }});
+        }
+
+        openBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+        
+        // Close on clicking backdrop
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Form Submission
+        leadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const submitBtn = leadForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = "Sending...";
+            submitBtn.disabled = true;
+
+            try {
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    service: document.getElementById('service').value,
+                    message: document.getElementById('message').value,
+                    createdAt: serverTimestamp(),
+                    status: 'new'
+                };
+
+                // Saving to Private User Collection for security/demo purposes
+                // Path: /artifacts/{appId}/users/{userId}/leads
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'leads'), formData);
+
+                // Show Success
+                leadForm.style.display = 'none';
+                successMsg.classList.remove('hidden');
+                gsap.from(successMsg, { scale: 0.8, opacity: 0, duration: 0.5, ease: "back.out(1.7)" });
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                submitBtn.innerText = "Error - Try Again";
+                setTimeout(() => {
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                }, 3000);
+            }
+        });
+
+    </script>
+
+    <script>
+        // --- Existing Animation Scripts (Retained) ---
+        // Register GSAP Plugin
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. Preloader Animation ---
+        const loaderBar = document.querySelector('.loader-bar');
+        const preloader = document.getElementById('preloader');
+
+        // Simulate loading process
+        setTimeout(() => { if(loaderBar) loaderBar.style.width = '100%'; }, 200);
+
+        setTimeout(() => {
+            if(preloader) {
+                const tl = gsap.timeline({ onComplete: initAnimations });
+                tl.to(preloader, {
+                    yPercent: -100,
+                    duration: 1.2,
+                    ease: 'power4.inOut'
+                })
+                .set(preloader, { display: 'none' }); 
+            }
+        }, 1800);
+
+        function initAnimations() {
+            // --- 2. Hero Reveal ---
+            const heroTl = gsap.timeline();
+            
+            heroTl.to('.reveal-text', {
+                y: 0,
+                duration: 1.8,
+                stagger: 0.15,
+                ease: 'power4.out',
+                delay: 0.2
+            })
+            .to('.hero-fade-in', {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: 'power2.out'
+            }, '-=1.2');
+
+            // --- 3. Marquee Animation (Infinite Loop) ---
+            gsap.to(".marquee-track", {
+                xPercent: -50,
+                repeat: -1,
+                duration: 25,
+                ease: "linear"
+            });
+        }
+
+        // --- 4. Smooth Scroll (Lenis) ---
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // --- 5. ScrollTrigger Text Reveals (About Section) ---
+        const splitTrigger = document.querySelector('.split-text-trigger');
+        if(splitTrigger) {
+            gsap.to(splitTrigger, {
+                scrollTrigger: {
+                    trigger: splitTrigger,
+                    start: "top 80%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 0,
+                opacity: 1,
+                duration: 1.2,
+                ease: "power3.out"
+            });
+            
+            gsap.to('.fade-up-trigger', {
+                scrollTrigger: {
+                    trigger: '.fade-up-trigger',
+                    start: "top 85%",
+                },
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                delay: 0.2,
+                ease: "power2.out"
+            });
+        }
+
+        // --- 6. Service Cards Stagger ---
+        gsap.from('.service-card', {
+            scrollTrigger: {
+                trigger: '#services',
+                start: "top 70%"
+            },
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // --- 7. Custom Cursor & Interactive Physics ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const heroOrb = document.querySelector('.hero-orb');
+        const magneticBtn = document.querySelector('#open-modal-btn'); // Updated to point to new button
+        
+        // Mouse Move Listener
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Cursor Logic
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            gsap.to(cursorOutline, {
+                x: posX,
+                y: posY,
+                duration: 0.18,
+                ease: "power2.out"
+            });
+
+            // Orb Parallax
+            if(heroOrb) {
+                const xOffset = (window.innerWidth / 2 - posX) / 25;
+                const yOffset = (window.innerHeight / 2 - posY) / 25;
+                gsap.to(heroOrb, { x: xOffset, y: yOffset, duration: 2, ease: "power1.out" });
+            }
+            
+            // Magnetic Button Logic
+            if (magneticBtn) {
+                const rect = magneticBtn.getBoundingClientRect();
+                const distanceX = posX - (rect.left + rect.width / 2);
+                const distanceY = posY - (rect.top + rect.height / 2);
+                const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+
+                if (distance < 100) {
+                    gsap.to(magneticBtn, {
+                        x: distanceX * 0.3,
+                        y: distanceY * 0.3,
+                        duration: 0.3
+                    });
+                } else {
+                    gsap.to(magneticBtn, { x: 0, y: 0, duration: 0.5 });
+                }
+            }
+        });
+
+        // Click Ripple Effect
+        window.addEventListener('click', (e) => {
+            // Prevent ripple if clicking modal content
+            if(e.target.closest('.modal-content')) return;
+
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple');
+            document.body.appendChild(ripple);
+
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+
+            gsap.fromTo(ripple, 
+                { width: 0, height: 0, opacity: 1 },
+                { 
+                    width: 500, 
+                    height: 500, 
+                    opacity: 0, 
+                    duration: 1, 
+                    ease: "power2.out",
+                    onComplete: () => ripple.remove()
+                }
+            );
+        });
+
+        // Hover Interactions - Update to include new modal button
+        function updateHoverListeners() {
+            const hoverTargets = document.querySelectorAll('.hover-target');
+            hoverTargets.forEach(target => {
+                target.removeEventListener('mouseenter', null); // clear potential dupes if doing robustly, simplified here
+                target.addEventListener('mouseenter', () => {
+                    document.body.classList.add('hovering');
+                    gsap.to(cursorOutline, { scale: 1.5, borderColor: "transparent", backgroundColor: "rgba(59, 130, 246, 0.2)" });
+                });
+                target.addEventListener('mouseleave', () => {
+                    document.body.classList.remove('hovering');
+                    gsap.to(cursorOutline, { scale: 1, borderColor: "rgba(255, 255, 255, 0.5)", backgroundColor: "transparent" });
+                });
+            });
+        }
+        updateHoverListeners();
+
+    </script>
+</body>
+</html>
